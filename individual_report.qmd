@@ -1,0 +1,71 @@
+---
+title: "Police-recorded `r params$offense_group` in Detroit"
+author: Nick Vietto
+date-modified: last-modified
+format: 
+  html:
+    embed-resources: true
+    toc: true
+    theme: cosmo # lots of themes to choose: https://quarto.org/docs/output-formats/html-themes.html
+execute: 
+  echo: false
+params:
+  offense_group: "assault offenses" # can change this to: assault offenses, larceny/theft offenses,weapon law violations, motor vehicle theft
+---
+
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+
+# load cleaned data 
+
+data <- read.csv("data.csv")
+
+# where we build params for the file
+
+counts <- data |>  # keeps only the offense group from your YAML
+  filter(offense_group == params$offense_group)
+
+year_highest <- counts |>
+  slice_max(n)
+
+```
+
+
+::: {.callout-tip}
+## Summary
+The year with the highest police-recorded **`r year_highest$offense_group`** was **`r year_highest$year`** with a count of **`r year_highest$n`**. 
+:::
+
+```{r}
+
+counts |> 
+  ggplot(aes(x = year, y = n)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1) +
+  ylim(0, 400) +
+  theme_minimal() +
+    theme(
+        axis.title.x = element_blank(),
+        legend.position = "none",
+        panel.background = element_rect(color = "black"),
+        axis.ticks.x = element_blank()) +
+   labs(y = "Count",
+       caption = "Source: {crimedata} ",
+       title = "Crime Counts (Detroit)",
+       subtitle = str_wrap(paste( "The Number of",
+                                   params$offense_group,
+                                  "recorded from 2019 - 2022"
+         
+       )))
+      
+```
+
+## Data Source 
+
+Excerpt from the [{crimedata}](https://pkgs.lesscrime.info/crimedata/) package: 
+
+Police-recorded crime data from large US cities using the Crime Open Database (CODE), a service that provides these data in a convenient format for analysis.
